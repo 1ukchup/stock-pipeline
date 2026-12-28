@@ -1,20 +1,18 @@
 import yfinance as yf
+import pandas as pd
 
-data = yf.download("NVDA", period="1mo")
+tickers = ["NVDA", "AAPL", "MSFT"]
+frames = []
 
-print(data.head(5))
+for t in tickers:
+    data = yf.download(t, period="1mo")
+    data.columns = data.columns.droplevel("Ticker")
+    data = data.reset_index()
+    data["ticker"] = t
+    data.columns = data.columns.str.lower()
+    data = data[["date", "ticker", "open", "high", "low", "close", "volume"]]
+    frames.append(data)
 
-print(len(data))
-
-data.columns = data.columns.droplevel("Ticker")
-
-data = data.reset_index()
-
-data["ticker"] = "NVDA"
-
-data.columns = data.columns.str.lower()
-
-data = data[["date", "ticker", "open", "high", "low", "close", "volume"]]
-data.to_csv("data/nvda.csv", index=False)
-
-
+prices = pd.concat(frames, ignore_index=True)
+prices.to_csv("data/prices.csv", index=False)
+print(prices["ticker"].value_counts())
